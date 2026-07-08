@@ -1,0 +1,61 @@
+.transaction-container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 24px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.transaction-title {
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.transaction-form {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.transaction-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.transaction-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.transaction-label {
+  font-weight: 600;
+}
+
+.transaction-input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.transaction-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  width: fit-content;
+}
+
+.transaction-message {
+  margin-top: 10px;
+  color: #2563eb;
+}

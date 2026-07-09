@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import apiService from './services/apiService'
 import './Transaction.css'
 
@@ -15,19 +15,21 @@ const Transaction = () => {
   })
   const [loading, setLoading] = useState({ accounts: true, items: true })
   const [message, setMessage] = useState('')
+  const [sessionId, setSessionId] = useState('')
 
   useEffect(() => {
     const loginAndLoadData = async () => {
       try {
-        const sessionId = await apiService.login()
-        if (!sessionId) {
+        const sessId = await apiService.login()
+        if (!sessId) {
           throw new Error('Session ID not returned from login')
         }
+        setSessionId(sessId)
 
         // Fetch accounts list and products list in parallel
         const [accountsList, productsList] = await Promise.all([
-          apiService.fetchAccounts(sessionId),
-          apiService.fetchProducts(sessionId)
+          apiService.fetchAccounts(sessId),
+          apiService.fetchProducts(sessId)
         ])
 
         //  {
@@ -42,6 +44,8 @@ const Transaction = () => {
             id: item?.iMasterId ?? item?.Id ?? item?.id,
             name: item?.sName ?? item?.name ?? 'Unnamed Sales Account'
           }))
+
+          //console.log('Sales Accounts:', sales);
 
         const customers = accountsList
           .filter((item) => String(item?.iAccountType || '').toLowerCase() === 'customer')
@@ -75,8 +79,8 @@ const Transaction = () => {
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault()
 
     if (!form.salesAccountId || !form.customerAccountId || !form.itemId || !form.quantity || !form.rate) {
       setMessage('Please fill in all the fields.')
@@ -102,7 +106,7 @@ const Transaction = () => {
     }
 
     try {
-      await apiService.createSalesInvoice(payload)
+      await apiService.createSalesInvoice(payload, sessionId)
 
       setMessage('Sales invoice created successfully.')
       setForm({

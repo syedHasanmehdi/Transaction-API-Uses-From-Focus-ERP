@@ -1,14 +1,8 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
-const SESSION_KEY = 'focus8SessionId'
-
-const getSessionId = () => localStorage.getItem(SESSION_KEY)
-const setSessionId = (id) => localStorage.setItem(SESSION_KEY, id)
-
-const getHeaders = (token) => {
-  const t = token || getSessionId()
+const getHeaders = (sessionId) => {
   return {
     'Content-Type': 'application/json',
-    ...(t ? { fSessionId: t } : {})
+    ...(sessionId ? { fSessionId: sessionId } : {})
   }
 }
 
@@ -34,25 +28,23 @@ export const login = async () => {
 
   const result = await response.json()
   const sessionId = result?.data?.[0]?.fSessionId
-  if (sessionId) {
-    setSessionId(sessionId)
-  }
   return sessionId
 }
 
-export const fetchAccounts = async (token) => {
+export const fetchAccounts = async (sessionId) => {
   const response = await fetch(`${API_BASE}/focus8API/List/Masters/Core__Account`, {
-    headers: getHeaders(token)
+    headers: getHeaders(sessionId)
   })
   if (!response.ok) throw new Error('Failed to fetch accounts')
   
   const result = await response.json()
+  //console.log('Fetched Accounts:', result) // Log the entire result for debugging
   return Array.isArray(result) ? result : Array.isArray(result?.data) ? result.data : []
 }
 
-export const fetchProducts = async (token) => {
+export const fetchProducts = async (sessionId) => {
   const response = await fetch(`${API_BASE}/focus8API/List/Masters/Core__Product`, {
-    headers: getHeaders(token)
+    headers: getHeaders(sessionId)
   })
   if (!response.ok) throw new Error('Failed to fetch products')
 
@@ -60,10 +52,10 @@ export const fetchProducts = async (token) => {
   return Array.isArray(result) ? result : Array.isArray(result?.data) ? result.data : []
 }
 
-export const createSalesInvoice = async (payload) => {
+export const createSalesInvoice = async (payload, sessionId) => {
   const response = await fetch(`${API_BASE}/focus8API/Transactions/Sales Invoices`, {
     method: 'POST',
-    headers: getHeaders(),
+    headers: getHeaders(sessionId),
     body: JSON.stringify(payload)
   })
   if (!response.ok) throw new Error('Failed to create sales invoice')
@@ -74,6 +66,5 @@ export default {
   login,
   fetchAccounts,
   fetchProducts,
-  createSalesInvoice,
-  getSessionId
+  createSalesInvoice
 }

@@ -1,23 +1,16 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || ''
-const getHeaders = (sessionId) => {
-  return {
-    'Content-Type': 'application/json',
-    ...(sessionId ? { fSessionId: sessionId } : {})
-  }
-}
+
+const getHeaders = (sessionId) => ({
+  'Content-Type': 'application/json',
+  ...(sessionId ? { fSessionId: sessionId } : {})
+})
 
 export const login = async () => {
   const response = await fetch(`${API_BASE}/focus8API/Login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      data: [
-        {
-          CompanyCode: '0B0',
-          Password: 'su',
-          UserName: 'su'
-        }
-      ]
+      data: [{ CompanyCode: '010', Password: 'su', UserName: 'su' }]
     })
   })
 
@@ -27,8 +20,12 @@ export const login = async () => {
   }
 
   const result = await response.json()
-  const sessionId = result?.data?.[0]?.fSessionId
-  return sessionId
+
+  if (result?.result === -1) {
+    throw new Error(`Login rejected: ${result?.message || 'Unknown error'}`)
+  }
+
+  return result?.data?.[0]?.fSessionId ?? null
 }
 
 export const fetchAccounts = async (sessionId) => {
@@ -36,9 +33,8 @@ export const fetchAccounts = async (sessionId) => {
     headers: getHeaders(sessionId)
   })
   if (!response.ok) throw new Error('Failed to fetch accounts')
-  
+
   const result = await response.json()
-  //console.log('Fetched Accounts:', result) // Log the entire result for debugging
   return Array.isArray(result) ? result : Array.isArray(result?.data) ? result.data : []
 }
 
@@ -62,9 +58,4 @@ export const createSalesInvoice = async (payload, sessionId) => {
   return response.json()
 }
 
-export default {
-  login,
-  fetchAccounts,
-  fetchProducts,
-  createSalesInvoice
-}
+export default { login, fetchAccounts, fetchProducts, createSalesInvoice }

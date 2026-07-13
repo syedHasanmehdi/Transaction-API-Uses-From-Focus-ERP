@@ -21,22 +21,13 @@ const Transaction = () => {
     const loginAndLoadData = async () => {
       try {
         const sessId = await apiService.login()
-        if (!sessId) {
-          throw new Error('Session ID not returned from login')
-        }
+        if (!sessId) throw new Error('Session ID not returned from login')
         setSessionId(sessId)
 
-        // Fetch accounts list and products list in parallel
         const [accountsList, productsList] = await Promise.all([
           apiService.fetchAccounts(sessId),
           apiService.fetchProducts(sessId)
         ])
-
-        //  {
-        //   masterId: 1,
-        //   name: 'Sales Account 1',
-        //   iAccountType: 'Sales'
-        // }
 
         const sales = accountsList
           .filter((item) => String(item?.iAccountType || '').toLowerCase() === 'sales')
@@ -44,8 +35,6 @@ const Transaction = () => {
             id: item?.iMasterId ?? item?.Id ?? item?.id,
             name: item?.sName ?? item?.name ?? 'Unnamed Sales Account'
           }))
-
-          //console.log('Sales Accounts:', sales);
 
         const customers = accountsList
           .filter((item) => String(item?.iAccountType || '').toLowerCase() === 'customer')
@@ -63,8 +52,7 @@ const Transaction = () => {
         setCustomerAccounts(customers)
         setItems(products)
       } catch (error) {
-        console.error('Initialization error:', error)
-        setMessage('Unable to login or load data.')
+        setMessage('Unable to load data. Please try again.')
       } finally {
         setLoading({ accounts: false, items: false })
       }
@@ -73,9 +61,7 @@ const Transaction = () => {
     loginAndLoadData()
   }, [])
 
-  const handleChange = (event) => {
-    console.log('handleChange event:', event.target)
-    const { name, value } = event.target
+  const handleChange = ({ target: { name, value } }) => {
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
@@ -107,17 +93,9 @@ const Transaction = () => {
 
     try {
       await apiService.createSalesInvoice(payload, sessionId)
-
       setMessage('Sales invoice created successfully.')
-      setForm({
-        salesAccountId: '',
-        customerAccountId: '',
-        itemId: '',
-        quantity: '',
-        rate: ''
-      })
-    } catch (error) {
-      console.error('Error creating invoice:', error)
+      setForm({ salesAccountId: '', customerAccountId: '', itemId: '', quantity: '', rate: '' })
+    } catch {
       setMessage('Unable to create sales invoice.')
     }
   }
@@ -209,14 +187,14 @@ const Transaction = () => {
           </div>
         </div>
 
-        <div  style={{display:"flex", justifyContent:"center", marginTop:"20px"}}>
-        <button type="submit" className="transaction-button">
-          Create Sales
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '20px' }}>
+          <button type="submit" className="transaction-button">
+            Create Sales
+          </button>
         </div>
       </form>
 
-      {message ? <p className="transaction-message">{message}</p> : null}
+      {message && <p className="transaction-message">{message}</p>}
     </div>
   )
 }
